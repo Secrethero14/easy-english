@@ -248,111 +248,56 @@ export default function App() {
 
   return (
     <div>
-      {/* Sticky Top Header */}
+      {/* Skip link for keyboard accessibility */}
+      <a href="#main-reader" className="skip-link">
+        Skip to reader
+      </a>
+
+      {/* Single-row Sticky Top Header */}
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
-            <div className="brand-badge">
-              <BookOpen size={20} />
+            <div className="brand-mark">
+              <BookOpen size={18} />
             </div>
             <div>
-              <div className="brand-title">Smart NCTB English Reader</div>
+              <div className="brand-title">Easy English</div>
               <div className="brand-sub">
                 {appMode === 'class2'
-                  ? 'Class Two · English for Today (2026)'
+                  ? 'Class 2 · English for Today'
                   : appMode === 'paste'
-                    ? 'Custom Text Analyzer · News / Reddit / LinkedIn'
-                    : 'Classes XI–XII · English For Today (2026–2027)'}
+                    ? 'Paste & Analyze'
+                    : 'HSC XI–XII · English For Today'}
               </div>
             </div>
           </div>
 
-          <div className="topbar-actions">
+          <nav className="segmented" aria-label="Reading mode">
             <button
               type="button"
-              className={`pill-btn ${speechRate < 1 ? 'active' : ''}`}
-              onClick={() => setSpeechRate((r) => (r === 1.0 ? 0.75 : 1.0))}
-              title="অডিওর গতি পরিবর্তন করুন"
-            >
-              <Gauge size={15} />
-              {speechRate === 1.0 ? 'Speed 1.0x' : 'Slow 0.75x'}
-            </button>
-
-            <button
-              type="button"
-              className={`pill-btn ${showBangla ? 'active' : ''}`}
-              onClick={() => setShowBangla((v) => !v)}
-            >
-              <Languages size={15} />
-              {showBangla ? 'বাংলা অন' : 'বাংলা অফ'}
-            </button>
-
-            <button
-              type="button"
-              className="pill-btn"
-              onClick={() => setShowWordbook(true)}
-            >
-              <Bookmark size={15} />
-              Wordbook ({wordbook.length})
-            </button>
-
-            {THEMES.map((t) => {
-              const Icon = t.icon;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  className={`pill-btn ${theme === t.id ? 'active' : ''}`}
-                  onClick={() => setTheme(t.id)}
-                  title={`${t.label} Theme`}
-                >
-                  <Icon size={14} />
-                  {t.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </header>
-
-      <main className="app-shell">
-        {/* Top Mode Switcher: Textbook vs Paste & Analyze */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
-            flexWrap: 'wrap',
-            marginBottom: 14,
-          }}
-        >
-          <div className="mode-switch">
-            <button
-              type="button"
-              className={`mode-pill ${appMode === 'hsc' ? 'active' : ''}`}
+              className={`seg-btn ${appMode === 'hsc' ? 'active' : ''}`}
               onClick={() => {
                 resetInteractionState();
                 setAppMode('hsc');
               }}
             >
-              <BookOpen size={15} />
-              HSC (Class 11–12)
+              <BookOpen size={14} />
+              HSC XI–XII
             </button>
             <button
               type="button"
-              className={`mode-pill ${appMode === 'class2' ? 'active' : ''}`}
+              className={`seg-btn ${appMode === 'class2' ? 'active' : ''}`}
               onClick={() => {
                 resetInteractionState();
                 setAppMode('class2');
               }}
             >
-              <GraduationCap size={15} />
-              Class 2 Book
+              <GraduationCap size={14} />
+              Class 2
             </button>
             <button
               type="button"
-              className={`mode-pill ${appMode === 'paste' ? 'active' : ''}`}
+              className={`seg-btn ${appMode === 'paste' ? 'active' : ''}`}
               onClick={() => {
                 resetInteractionState();
                 setAppMode('paste');
@@ -361,45 +306,73 @@ export default function App() {
                 }
               }}
             >
-              <ClipboardPaste size={15} />
-              Paste & Analyze (News / Reddit / LinkedIn)
+              <ClipboardPaste size={14} />
+              Paste & Analyze
             </button>
+          </nav>
+
+          <div className="topbar-right">
+            <button
+              type="button"
+              className="btn-outline"
+              onClick={() => setShowWordbook(true)}
+            >
+              <Bookmark size={14} />
+              Wordbook ({wordbook.length})
+            </button>
+
+            <div className="segmented" role="group" aria-label="Color theme">
+              {THEMES.map((t) => {
+                const Icon = t.icon;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={`seg-btn ${theme === t.id ? 'active' : ''}`}
+                    onClick={() => setTheme(t.id)}
+                    aria-label={`${t.label} theme`}
+                    title={`${t.label} Theme`}
+                  >
+                    <Icon size={14} />
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
+      </header>
 
+      <main id="main-reader" className="app-shell">
         {/* Unit & Lesson Navigation (in HSC or Class 2 mode) */}
         {appMode !== 'paste' && (
-          <section className="lesson-bar">
-            <div>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-                {activeUnits.map((u) => (
+          <section className="curriculum-bar" aria-label="Unit and lesson selector">
+            <div className="unit-strip">
+              {activeUnits.map((u) => (
+                <button
+                  key={u.id}
+                  type="button"
+                  className={`unit-pill ${u.id === currentUnit.id ? 'active' : ''}`}
+                  onClick={() => handleSelectUnit(u)}
+                >
+                  Unit {u.number}: {u.title}
+                </button>
+              ))}
+            </div>
+
+            <div className="lesson-strip">
+              <div className="unit-caption">{currentUnit.subtitleBn}</div>
+              <div className="lesson-tabs">
+                {currentUnit.lessons.map((lesson) => (
                   <button
-                    key={u.id}
+                    key={lesson.id}
                     type="button"
-                    className={`pill-btn ${u.id === currentUnit.id ? 'active' : ''}`}
-                    onClick={() => handleSelectUnit(u)}
+                    className={`lesson-tab ${lesson.id === currentLesson.id ? 'active' : ''}`}
+                    onClick={() => handleSelectLesson(lesson.id)}
                   >
-                    Unit {u.number}: {u.title}
+                    Lesson {lesson.number}: {lesson.title}
                   </button>
                 ))}
               </div>
-              <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', fontFamily: 'var(--font-bn)' }}>
-                {currentUnit.subtitleBn}
-              </div>
-            </div>
-
-            <div className="lesson-tabs">
-              {currentUnit.lessons.map((lesson) => (
-                <button
-                  key={lesson.id}
-                  type="button"
-                  className={`lesson-tab ${lesson.id === currentLesson.id ? 'active' : ''}`}
-                  onClick={() => handleSelectLesson(lesson.id)}
-                >
-                  <div style={{ fontSize: '0.72rem', opacity: 0.8 }}>Lesson {lesson.number}</div>
-                  <div>{lesson.title}</div>
-                </button>
-              ))}
             </div>
           </section>
         )}
@@ -416,6 +389,33 @@ export default function App() {
                     <div className="passage-subtitle">
                       পত্রিকা, Reddit, LinkedIn বা যেকোনো ইংরেজি লেখা পেস্ট করুন—অটোমেটিক Appropriate Preposition, Phrasal Verb, বাংলা অনুবাদ ও শব্দার্থ দেখুন
                     </div>
+                  </div>
+                </div>
+
+                <div className="reader-controls">
+                  <div className="legend-inline">
+                    <span>
+                      <span className="dot-phrase" />
+                      স্বয়ংক্রিয় Appropriate Preposition / Phrasal Verb
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className={`icon-btn ${speechRate < 1 ? 'active' : ''}`}
+                      onClick={() => setSpeechRate((r) => (r === 1.0 ? 0.75 : 1.0))}
+                    >
+                      <Gauge size={13} />
+                      {speechRate === 1.0 ? '1.0x' : '0.75x Slow'}
+                    </button>
+                    <button
+                      type="button"
+                      className={`icon-btn ${showBangla ? 'active' : ''}`}
+                      onClick={() => setShowBangla((v) => !v)}
+                    >
+                      <Languages size={13} />
+                      বাংলা
+                    </button>
                   </div>
                 </div>
 
@@ -442,7 +442,7 @@ export default function App() {
                       <button
                         key={sample.label}
                         type="button"
-                        className="pill-btn"
+                        className="btn-outline"
                         onClick={() => {
                           setCustomInput(sample.text);
                           handleAnalyzeCustom(sample.text);
@@ -453,7 +453,7 @@ export default function App() {
                     ))}
                     <button
                       type="button"
-                      className="pill-btn"
+                      className="btn-outline"
                       onClick={() => {
                         setCustomInput('');
                         setCustomLines([]);
@@ -466,23 +466,13 @@ export default function App() {
 
                   <button
                     type="button"
-                    className="pill-btn active"
+                    className="btn-primary"
                     onClick={() => handleAnalyzeCustom()}
                     disabled={analyzingCustom}
                   >
                     <Sparkles size={15} />
                     {analyzingCustom ? 'Analyzing...' : 'Analyze & Read'}
                   </button>
-                </div>
-
-                <div className="legend-strip">
-                  <span className="legend-chip">
-                    <span className="dot-phrase" />
-                    <strong>হলুদ আন্ডারলাইন:</strong> স্বয়ংক্রিয়ভাবে শনাক্তকৃত Appropriate Preposition / Phrasal Verb / Idiom
-                  </span>
-                  <span className="legend-chip">
-                    <strong>যেকোনো শব্দে ক্লিক:</strong> অর্থ, উচ্চারণ, Synonym ও Antonym
-                  </span>
                 </div>
 
                 {customLines.length === 0 ? (
@@ -494,7 +484,7 @@ export default function App() {
                     const isSpeaking = speakingLineId === line.id;
                     const isRecording = recordingLineId === line.id;
                     return (
-                      <div key={line.id} className={`line-card ${isSpeaking ? 'speaking' : ''}`}>
+                      <div key={line.id} className={`line-row ${isSpeaking ? 'speaking' : ''}`}>
                         <div className="line-meta">
                           <span className="line-num">Sentence {String(index + 1).padStart(2, '0')}</span>
                           <div className="line-controls">
@@ -533,7 +523,7 @@ export default function App() {
 
                         {showNotes && line.note && (
                           <div className="line-note-box">
-                            <strong>💡 গ্রামার নোট:</strong> {line.note}
+                            <strong>গ্রামার নোট:</strong> {line.note}
                           </div>
                         )}
                       </div>
@@ -544,175 +534,188 @@ export default function App() {
             ) : (
               <>
                 <article className="card passage-card">
-              <div className="passage-header">
-                <div>
-                  <h1 className="passage-title">
-                    Lesson {currentLesson.number}: {currentLesson.title}
-                  </h1>
-                  <div className="passage-subtitle">{currentLesson.subtitleBn}</div>
-                </div>
-
-                <button
-                  type="button"
-                  className={`pill-btn ${showNotes ? 'active' : ''}`}
-                  onClick={() => setShowNotes((v) => !v)}
-                >
-                  <Lightbulb size={14} />
-                  {showNotes ? 'টিপস অন' : 'টিপস অফ'}
-                </button>
-              </div>
-
-              <div className="legend-strip">
-                <span className="legend-chip">
-                  <strong>শব্দে ক্লিক:</strong> এই বাক্যের নির্দিষ্ট অর্থ + উচ্চারণ + Synonym/Antonym
-                </span>
-                <span className="legend-chip">
-                  <span className="dot-phrase" />
-                  <strong>হলুদ আন্ডারলাইন:</strong> Appropriate Preposition / Phrasal Verb (একসাথে ক্লিক করুন)
-                </span>
-                {isMicSupported() && (
-                  <span className="legend-chip">
-                    <Mic size={13} />
-                    <strong>মাইক:</strong> জোরে পড়ে নিজের উচ্চারণ যাচাই করুন
-                  </span>
-                )}
-              </div>
-
-              {micError && (
-                <div className="teacher-tip" style={{ marginBottom: 14 }}>
-                  {micError}
-                </div>
-              )}
-              {micTranscript && (
-                <div className="line-note-box" style={{ marginBottom: 14 }}>
-                  <strong>আপনার উচ্চারণ শোনা গেছে:</strong> “{micTranscript}”
-                </div>
-              )}
-
-              {/* Sections & Bilingual Lines */}
-              {currentLesson.sections.map((sec) => (
-                <div key={sec.id}>
-                  <div className="section-banner">
-                    <h3>{sec.title}</h3>
-                    {sec.subtitleBn && <p>{sec.subtitleBn}</p>}
+                  <div className="passage-header">
+                    <div>
+                      <h1 className="passage-title">
+                        Lesson {currentLesson.number}: {currentLesson.title}
+                      </h1>
+                      <div className="passage-subtitle">{currentLesson.subtitleBn}</div>
+                    </div>
                   </div>
 
-                  {sec.lines.map((line, index) => {
-                    const isSpeaking = speakingLineId === line.id;
-                    const isRecording = recordingLineId === line.id;
-                    return (
-                      <div
-                        key={line.id}
-                        className={`line-card ${isSpeaking ? 'speaking' : ''}`}
-                      >
-                        <div className="line-meta">
-                          <span className="line-num">Line {String(index + 1).padStart(2, '0')}</span>
-                          <div className="line-controls">
-                            <button
-                              type="button"
-                              className={`icon-btn ${isSpeaking ? 'active' : ''}`}
-                              onClick={() => handlePlayLine(line)}
-                              title="লাইনটি শুনুন"
-                            >
-                              {isSpeaking ? <Square size={12} /> : <Volume2 size={13} />}
-                              {isSpeaking ? 'Stop' : 'Listen'}
-                            </button>
+                  <div className="reader-controls">
+                    <div className="legend-inline">
+                      <span>
+                        <span className="dot-phrase" />
+                        Appropriate Preposition / Phrasal Verb
+                      </span>
+                      <span>শব্দে ক্লিক = অর্থ ও উচ্চারণ</span>
+                    </div>
 
-                            {isMicSupported() && (
-                              <button
-                                type="button"
-                                className={`icon-btn ${isRecording ? 'recording' : ''}`}
-                                onClick={() => handleMicLine(line)}
-                                title="মাইক্রোফোনে পড়ে যাচাই করুন"
-                              >
-                                {isRecording ? <MicOff size={13} /> : <Mic size={13} />}
-                                {isRecording ? 'Listening...' : 'Read Aloud'}
-                              </button>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className={`icon-btn ${speechRate < 1 ? 'active' : ''}`}
+                        onClick={() => setSpeechRate((r) => (r === 1.0 ? 0.75 : 1.0))}
+                      >
+                        <Gauge size={13} />
+                        {speechRate === 1.0 ? '1.0x' : '0.75x Slow'}
+                      </button>
+                      <button
+                        type="button"
+                        className={`icon-btn ${showBangla ? 'active' : ''}`}
+                        onClick={() => setShowBangla((v) => !v)}
+                      >
+                        <Languages size={13} />
+                        বাংলা
+                      </button>
+                      <button
+                        type="button"
+                        className={`icon-btn ${showNotes ? 'active' : ''}`}
+                        onClick={() => setShowNotes((v) => !v)}
+                      >
+                        <Lightbulb size={13} />
+                        টিপস
+                      </button>
+                    </div>
+                  </div>
+
+                  {micError && (
+                    <div className="teacher-tip" style={{ marginBottom: 14 }}>
+                      {micError}
+                    </div>
+                  )}
+                  {micTranscript && (
+                    <div className="line-note-box" style={{ marginBottom: 14 }}>
+                      <strong>আপনার উচ্চারণ শোনা গেছে:</strong> “{micTranscript}”
+                    </div>
+                  )}
+
+                  {/* Sections & Bilingual Lines */}
+                  {currentLesson.sections.map((sec) => (
+                    <div key={sec.id}>
+                      <div className="section-heading">
+                        <h2>{sec.title}</h2>
+                        {sec.subtitleBn && <p>{sec.subtitleBn}</p>}
+                      </div>
+
+                      {sec.lines.map((line, index) => {
+                        const isSpeaking = speakingLineId === line.id;
+                        const isRecording = recordingLineId === line.id;
+                        return (
+                          <div
+                            key={line.id}
+                            className={`line-row ${isSpeaking ? 'speaking' : ''}`}
+                          >
+                            <div className="line-meta">
+                              <span className="line-num">Line {String(index + 1).padStart(2, '0')}</span>
+                              <div className="line-controls">
+                                <button
+                                  type="button"
+                                  className={`icon-btn ${isSpeaking ? 'active' : ''}`}
+                                  onClick={() => handlePlayLine(line)}
+                                  title="লাইনটি শুনুন"
+                                >
+                                  {isSpeaking ? <Square size={12} /> : <Volume2 size={13} />}
+                                  {isSpeaking ? 'Stop' : 'Listen'}
+                                </button>
+
+                                {isMicSupported() && (
+                                  <button
+                                    type="button"
+                                    className={`icon-btn ${isRecording ? 'recording' : ''}`}
+                                    onClick={() => handleMicLine(line)}
+                                    title="মাইক্রোফোনে পড়ে যাচাই করুন"
+                                  >
+                                    {isRecording ? <MicOff size={13} /> : <Mic size={13} />}
+                                    {isRecording ? 'Listening...' : 'Read Aloud'}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="line-en">
+                              <TokenizedText
+                                text={line.en}
+                                phrases={line.phrases || []}
+                                selectedKey={selectedToken?.key}
+                                onSelectToken={handleSelectToken}
+                                micFeedback={micResults[line.id]}
+                              />
+                            </div>
+
+                            {showBangla && line.bn && <div className="line-bn">{line.bn}</div>}
+
+                            {showNotes && line.note && (
+                              <div className="line-note-box">
+                                <strong>টিচারের ব্যাখ্যা:</strong> {line.note}
+                              </div>
                             )}
                           </div>
+                        );
+                      })}
+
+                      {sec.banglaOriginal && (
+                        <div style={{ marginTop: 14 }}>
+                          <div className="detail-label">মূল বাংলা কবিতা (তুলনার জন্য):</div>
+                          <div className="bn-poem-box">{sec.banglaOriginal}</div>
                         </div>
+                      )}
+                    </div>
+                  ))}
+                </article>
 
-                        <div className="line-en">
-                          <TokenizedText
-                            text={line.en}
-                            phrases={line.phrases || []}
-                            selectedKey={selectedToken?.key}
-                            onSelectToken={handleSelectToken}
-                            micFeedback={micResults[line.id]}
-                          />
+                {/* End-of-Lesson Questions & Model Answers */}
+                <section className="card qa-section">
+                  <div className="passage-header" style={{ marginBottom: 8 }}>
+                    <div>
+                      <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.35rem' }}>
+                        Lesson Questions & Model Answers
+                      </h2>
+                      <div className="passage-subtitle">
+                        বইয়ের শেষের প্রশ্ন ও স্ট্যান্ডার্ড উত্তর (উত্তরের যেকোনো ইংরেজি শব্দে ক্লিক করেও অর্থ দেখতে পারবেন)
+                      </div>
+                    </div>
+                  </div>
+
+                  {currentLesson.exercises.map((ex, i) => (
+                    <div key={i} className="qa-item">
+                      <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--primary)', marginBottom: 4 }}>
+                        {ex.activity}
+                      </div>
+                      <div className="qa-question">{ex.question}</div>
+                      <div className="qa-answer">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: 'var(--ok)', fontWeight: 700, marginBottom: 4 }}>
+                          <CheckCircle2 size={14} /> Model Answer
                         </div>
-
-                        {showBangla && line.bn && <div className="line-bn">{line.bn}</div>}
-
-                        {showNotes && line.note && (
-                          <div className="line-note-box">
-                            <strong>💡 টিচারের ব্যাখ্যা:</strong> {line.note}
+                        <TokenizedText
+                          text={ex.answerEn}
+                          phrases={ex.phrases || []}
+                          selectedKey={selectedToken?.key}
+                          onSelectToken={handleSelectToken}
+                        />
+                        {showBangla && ex.answerBn && (
+                          <div className="qa-answer-bn">
+                            <strong>বাংলায়:</strong> {ex.answerBn}
                           </div>
                         )}
                       </div>
-                    );
-                  })}
-
-                  {sec.banglaOriginal && (
-                    <div style={{ marginTop: 14 }}>
-                      <div className="detail-label">মূল বাংলা কবিতা (তুলনার জন্য):</div>
-                      <div className="bn-poem-box">{sec.banglaOriginal}</div>
                     </div>
-                  )}
-                </div>
-              ))}
-            </article>
-
-            {/* End-of-Lesson Questions & Model Answers */}
-            <section className="card qa-section">
-              <div className="passage-header" style={{ marginBottom: 14 }}>
-                <div>
-                  <h2 style={{ margin: 0, fontFamily: 'var(--font-display)', fontSize: '1.35rem' }}>
-                    Lesson Questions & Model Answers
-                  </h2>
-                  <div className="passage-subtitle">
-                    বইয়ের শেষের প্রশ্ন ও স্ট্যান্ডার্ড উত্তর (উত্তরের যেকোনো ইংরেজি শব্দে ক্লিক করেও অর্থ দেখতে পারবেন)
-                  </div>
-                </div>
-              </div>
-
-              {currentLesson.exercises.map((ex, i) => (
-                <div key={i} className="qa-item">
-                  <div style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--primary)', marginBottom: 4 }}>
-                    {ex.activity}
-                  </div>
-                  <div className="qa-question">{ex.question}</div>
-                  <div className="qa-answer">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: 'var(--ok)', fontWeight: 700, marginBottom: 4 }}>
-                      <CheckCircle2 size={14} /> Model Answer
-                    </div>
-                    <TokenizedText
-                      text={ex.answerEn}
-                      phrases={ex.phrases || []}
-                      selectedKey={selectedToken?.key}
-                      onSelectToken={handleSelectToken}
-                    />
-                    {showBangla && ex.answerBn && (
-                      <div className="qa-answer-bn">
-                        <strong>বাংলায়:</strong> {ex.answerBn}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </section>
+                  ))}
+                </section>
               </>
             )}
           </div>
 
-          {/* Right Column: Sticky Word & Phrase Inspector */}
-          <aside className="inspector-sticky">
+          {/* Right Column: Sticky Word & Phrase Inspector (Slide-up sheet on mobile) */}
+          <aside className={`inspector-sticky ${selectedToken ? 'has-selection' : ''}`}>
             <WordInspector
               selectedToken={selectedToken}
               entry={activeEntry}
               loading={loadingLookup}
               isBookmarked={isBookmarked}
               onToggleBookmark={handleToggleBookmark}
+              onClose={() => setSelectedToken(null)}
             />
           </aside>
         </div>

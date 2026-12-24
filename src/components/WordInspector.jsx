@@ -1,5 +1,5 @@
 import React from 'react';
-import { Volume2, Bookmark, Sparkles, BookOpen, Snail } from 'lucide-react';
+import { Volume2, Bookmark, Sparkles, BookOpen, Snail, X } from 'lucide-react';
 import { speakText } from '../utils/speech';
 
 export default function WordInspector({
@@ -8,6 +8,7 @@ export default function WordInspector({
   loading,
   isBookmarked,
   onToggleBookmark,
+  onClose,
 }) {
   if (!selectedToken) {
     return (
@@ -47,15 +48,27 @@ export default function WordInspector({
           </div>
         </div>
 
-        <button
-          type="button"
-          className={`icon-btn ${isBookmarked ? 'active' : ''}`}
-          onClick={() => onToggleBookmark(selectedToken.key, entry)}
-          title="Wordbook-এ সেভ করুন"
-        >
-          <Bookmark size={15} fill={isBookmarked ? 'currentColor' : 'none'} />
-          {isBookmarked ? 'Saved' : 'Save'}
-        </button>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button
+            type="button"
+            className={`icon-btn ${isBookmarked ? 'active' : ''}`}
+            onClick={() => onToggleBookmark(selectedToken.key, entry)}
+            title="Wordbook-এ সেভ করুন"
+          >
+            <Bookmark size={15} fill={isBookmarked ? 'currentColor' : 'none'} />
+            {isBookmarked ? 'Saved' : 'Save'}
+          </button>
+          {onClose && (
+            <button
+              type="button"
+              className="icon-btn mobile-close-btn"
+              onClick={onClose}
+              aria-label="Close word details"
+            >
+              <X size={15} />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Pronunciation & Audio */}
